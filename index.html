@@ -29,6 +29,87 @@
       <p>Analysez les informations de vos produits reconditionnés et repérez les éléments à vérifier.</p>
     </section>
 
+    <section class="panel dashboard-panel" aria-labelledby="dashboardTitle">
+      <div class="dashboard-header">
+        <div>
+          <span class="tag">VUE D'ENSEMBLE</span>
+          <h3 id="dashboardTitle">Tableau de bord</h3>
+          <p>Suivez les résultats de vos derniers imports CSV.</p>
+        </div>
+        <span class="dashboard-scope">20 derniers imports</span>
+      </div>
+
+      <div class="dashboard-kpis">
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-blue" aria-hidden="true">↗</span>
+          <div>
+            <span class="kpi-label">Imports réalisés</span>
+            <strong id="dashAudits">0</strong>
+            <small>Analyses enregistrées</small>
+          </div>
+        </article>
+
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-purple" aria-hidden="true">▦</span>
+          <div>
+            <span class="kpi-label">Produits analysés</span>
+            <strong id="dashProducts">0</strong>
+            <small>Cumul des imports conservés</small>
+          </div>
+        </article>
+
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-orange" aria-hidden="true">!</span>
+          <div>
+            <span class="kpi-label">À vérifier</span>
+            <strong id="dashFlagged">0</strong>
+            <small>Produits avec des points à contrôler</small>
+          </div>
+        </article>
+
+        <article class="dashboard-kpi">
+          <span class="kpi-icon kpi-pink" aria-hidden="true">⌁</span>
+          <div>
+            <span class="kpi-label">Signalements</span>
+            <strong id="dashIssues">0</strong>
+            <small>Mentions à préciser ou absentes</small>
+          </div>
+        </article>
+      </div>
+
+      <div class="dashboard-lower">
+        <section class="dashboard-widget" aria-labelledby="dashboardActivityTitle">
+          <div class="widget-heading">
+            <div>
+              <h4 id="dashboardActivityTitle">Activité récente</h4>
+              <p>Part des produits à vérifier par import.</p>
+            </div>
+            <span class="widget-period">6 derniers imports</span>
+          </div>
+          <div id="dashboardChart" class="dashboard-chart" aria-live="polite"></div>
+        </section>
+
+        <section class="dashboard-widget dashboard-quality" aria-labelledby="dashboardQualityTitle">
+          <div class="widget-heading">
+            <div>
+              <h4 id="dashboardQualityTitle">Suivi des vérifications</h4>
+              <p>Produits à contrôler sur le total analysé.</p>
+            </div>
+          </div>
+          <div class="quality-total">
+            <strong id="dashFlagRate">—</strong>
+            <span>des produits</span>
+          </div>
+          <div class="quality-track" role="progressbar" aria-label="Part des produits à vérifier" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="dashRateBar"></span>
+          </div>
+          <p id="dashRateText" class="quality-note">Importez un catalogue pour afficher vos statistiques.</p>
+        </section>
+      </div>
+
+      <p class="dashboard-footnote">Données locales : ces statistiques reposent sur les 20 derniers imports enregistrés dans ce navigateur. Elles ne sont pas synchronisées entre appareils.</p>
+    </section>
+
     <section class="panel">
       <h3>Nouvelle analyse</h3>
       <label for="product">Description du produit</label>
