@@ -633,3 +633,54 @@ clearHistory.addEventListener("click", () => {
 });
 
 renderAuditHistory();
+
+
+// Affichage et glisser-déposer du fichier CSV
+const csvFileName = document.getElementById("csvFileName");
+const csvUploadCard = document.querySelector(".upload-card");
+
+if (csvFile && csvFileName && csvUploadCard) {
+  const refreshCsvFileName = () => {
+    const selectedFile = csvFile.files && csvFile.files[0];
+
+    csvFileName.textContent = selectedFile
+      ? `Fichier sélectionné : ${selectedFile.name}`
+      : "Aucun fichier sélectionné";
+
+    csvFileName.classList.toggle("has-file", Boolean(selectedFile));
+
+    if (csvError) csvError.textContent = "";
+  };
+
+  csvFile.addEventListener("change", refreshCsvFileName);
+
+  ["dragenter", "dragover"].forEach((eventName) => {
+    csvUploadCard.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      csvUploadCard.classList.add("drag-over");
+    });
+  });
+
+  ["dragleave", "dragend"].forEach((eventName) => {
+    csvUploadCard.addEventListener(eventName, () => {
+      csvUploadCard.classList.remove("drag-over");
+    });
+  });
+
+  csvUploadCard.addEventListener("drop", (event) => {
+    event.preventDefault();
+    csvUploadCard.classList.remove("drag-over");
+
+    const files = event.dataTransfer && event.dataTransfer.files;
+
+    if (!files || files.length === 0) return;
+
+    if (!files[0].name.toLowerCase().endsWith(".csv")) {
+      csvError.textContent = "Le fichier doit être au format CSV.";
+      return;
+    }
+
+    csvFile.files = files;
+    refreshCsvFileName();
+  });
+}

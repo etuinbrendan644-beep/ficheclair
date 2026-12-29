@@ -883,3 +883,120 @@ header {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Upload CSV */
+.upload-area {
+  margin: 20px 0 12px;
+}
+
+input[type="file"].upload-input {
+  position: absolute;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.upload-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1.5px dashed rgba(139, 165, 255, 0.42);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  text-align: left;
+}
+
+.upload-card:hover,
+.upload-card.drag-over {
+  border-color: #7297ff;
+  background: rgba(99, 140, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.upload-input:focus-visible + .upload-card {
+  outline: 3px solid rgba(99, 140, 255, 0.5);
+  outline-offset: 3px;
+}
+
+.folder-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  color: #91adff;
+  background: rgba(99, 140, 255, 0.15);
+  border-radius: 13px;
+}
+
+.folder-icon svg {
+  width: 27px;
+  height: 27px;
+}
+
+.upload-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.upload-copy strong {
+  color: white;
+  font-size: 14px;
+}
+
+.upload-copy span {
+  color: #8495b5;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.upload-browse {
+  padding: 9px 13px;
+  color: #cbd8ff;
+  background: rgba(99, 140, 255, 0.16);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.upload-filename {
+  margin: 10px 0 0;
+  color: #8495b5;
+  font-size: 12px;
+}
+
+.upload-filename.has-file {
+  color: #b9c9ff;
+}
+
+@media (max-width: 500px) {
+  .upload-card {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .folder-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .upload-browse {
+    padding: 8px;
+  }
+}

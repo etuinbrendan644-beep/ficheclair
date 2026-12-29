@@ -47,12 +47,34 @@
       </p>
     </section>
 
-    <<section class="panel">
+    <section class="panel">
   <h3>Analyse de catalogue</h3>
   <p>Analysez plusieurs fiches produits en une seule opération.</p>
 
-  <label for="csvFile">Importer un fichier CSV</label>
-  <input id="csvFile" type="file" accept=".csv,text/csv">
+  <div class="upload-area">
+    <input id="csvFile" class="upload-input" type="file" accept=".csv,text/csv">
+
+    <label class="upload-card" for="csvFile">
+      <span class="folder-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h4l2 2h6A2.5 2.5 0 0 1 20.5 9v8a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7Z"
+            stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M3.8 9h16.4" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+
+      <span class="upload-copy">
+        <strong>Importer ton catalogue</strong>
+        <span>Glisse ton fichier ici ou sélectionne-le</span>
+      </span>
+
+      <span class="upload-browse">Parcourir</span>
+    </label>
+
+    <p id="csvFileName" class="upload-filename" aria-live="polite">
+      Aucun fichier sélectionné
+    </p>
+  </div>
 
   <button id="analyzeCsv">Analyser le catalogue →</button>
 
