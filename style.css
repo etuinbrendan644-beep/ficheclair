@@ -1309,3 +1309,31 @@ input[type="file"].upload-input {
     padding: 19px;
   }
 }
+
+/* Comparaison des imports */
+.comparison-result {
+  margin-top: 15px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  border: 1px solid transparent;
+}
+
+.comparison-neutral {
+  color: #b9c9ed;
+  background: rgba(99, 140, 255, 0.10);
+  border-color: rgba(99, 140, 255, 0.20);
+}
+
+.comparison-better {
+  color: #75e5ad;
+  background: rgba(36, 207, 135, 0.10);
+  border-color: rgba(36, 207, 135, 0.22);
+}
+
+.comparison-worse {
+  color: #ffc17d;
+  background: rgba(255, 183, 77, 0.10);
+  border-color: rgba(255, 183, 77, 0.22);
+}

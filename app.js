@@ -603,7 +603,56 @@ function renderDashboard() {
     ? `${totals.flagged} produit(s) sur ${totals.products} présentent au moins un point à contrôler dans les imports conservés.`
     : "Importez un catalogue pour afficher vos statistiques.";
 
-  dashboardChart.replaceChildren();
+    // Comparaison des deux derniers imports CSV
+  const dashboardComparison = document.getElementById("dashboardComparison");
+
+  if (dashboardComparison) {
+    if (validHistory.length < 2) {
+      dashboardComparison.className =
+        "comparison-result comparison-neutral";
+
+      dashboardComparison.textContent =
+        validHistory.length === 1
+          ? "Effectuez un deuxième import pour comparer vos résultats."
+          : "Aucune analyse disponible pour le moment.";
+    } else {
+      const latest = validHistory[0];
+      const previous = validHistory[1];
+
+      const latestTotal = Number(latest.total);
+      const previousTotal = Number(previous.total);
+
+      const latestRate = latestTotal > 0
+        ? Math.round(Number(latest.flagged) / latestTotal * 100)
+        : 0;
+
+      const previousRate = previousTotal > 0
+        ? Math.round(Number(previous.flagged) / previousTotal * 100)
+        : 0;
+
+      const difference = latestRate - previousRate;
+
+      if (difference < 0) {
+        dashboardComparison.className =
+          "comparison-result comparison-better";
+
+        dashboardComparison.textContent =
+          `Amélioration : le taux de fiches à vérifier baisse de ${Math.abs(difference)} point(s), de ${previousRate}% à ${latestRate}%.`;
+      } else if (difference > 0) {
+        dashboardComparison.className =
+          "comparison-result comparison-worse";
+
+        dashboardComparison.textContent =
+          `Attention : le taux de fiches à vérifier augmente de ${difference} point(s), de ${previousRate}% à ${latestRate}%.`;
+      } else {
+        dashboardComparison.className =
+          "comparison-result comparison-neutral";
+
+        dashboardComparison.textContent =
+          `Stable : le taux de fiches à vérifier reste à ${latestRate}%.`;
+      }
+    }
+  }dashboardChart.replaceChildren();
 
   if (validHistory.length === 0) {
     const empty = document.createElement("p");
