@@ -544,7 +544,7 @@ historyPanel.innerHTML = `
       <h3>Historique des analyses</h3>
       <p>Retrouvez vos 20 dernières analyses.</p>
     </div>
-    <button type="button" id="clearHistory" class="secondary-button">
+    <button type="button id="clearHistory" class="secondary-button">
       Vider
     </button>
   </div>

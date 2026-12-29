@@ -1337,3 +1337,30 @@ input[type="file"].upload-input {
   background: rgba(255, 183, 77, 0.10);
   border-color: rgba(255, 183, 77, 0.22);
 }
+
+/* Bouton poubelle de l'historique */
+button.history-delete-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: #ff91a3;
+  background: rgba(255, 95, 116, 0.10);
+  border: 1px solid rgba(255, 95, 116, 0.22);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.history-delete-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+button.history-delete-button:hover {
+  color: white;
+  background: rgba(255, 75, 100, 0.28);
+  border-color: rgba(255, 95, 116, 0.55);
+  box-shadow: none;
+}
