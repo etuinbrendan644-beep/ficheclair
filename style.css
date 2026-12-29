@@ -1364,3 +1364,179 @@ button.history-delete-button:hover {
   border-color: rgba(255, 95, 116, 0.55);
   box-shadow: none;
 }
+
+
+/* FicheClair — Fenêtre de déblocage */
+.unlock-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 7, 20, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.unlock-dialog {
+  width: min(100%, 440px);
+  padding: 30px;
+  color: white;
+  text-align: center;
+  background: linear-gradient(145deg, #17213d, #10172b);
+  border: 1px solid rgba(151, 174, 255, 0.22);
+  border-radius: 24px;
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.5);
+  animation: unlockAppear 0.22s ease-out;
+}
+
+@keyframes unlockAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.unlock-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #568bff, #9065ff);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(90, 115, 255, 0.3);
+}
+
+.unlock-tag {
+  color: #a9c2ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.unlock-dialog h2 {
+  margin: 12px 0 8px;
+  font-size: 25px;
+  letter-spacing: -0.7px;
+}
+
+.unlock-description {
+  color: #9baac5;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+.unlock-options {
+  display: grid;
+  gap: 12px;
+}
+
+button.unlock-ad,
+button.unlock-premium {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  margin: 0;
+  text-align: left;
+  border-radius: 15px;
+  box-shadow: none;
+}
+
+button.unlock-ad {
+  background: rgba(99, 140, 255, 0.13);
+  border: 1px solid rgba(99, 140, 255, 0.42);
+  color: white;
+}
+
+button.unlock-premium {
+  background: rgba(150, 115, 255, 0.10);
+  border: 1px solid rgba(150, 115, 255, 0.35);
+  color: white;
+}
+
+.unlock-option-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  font-size: 17px;
+}
+
+.unlock-options button > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.unlock-options strong {
+  font-size: 13px;
+}
+
+.unlock-options small {
+  color: #9baac5;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.unlock-arrow {
+  color: #a9c2ff;
+  font-size: 24px;
+}
+
+.unlock-options button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.unlock-status {
+  min-height: 22px;
+  margin: 18px 0 8px;
+  color: #b9c9ff;
+  font-size: 12px;
+}
+
+.unlock-demo-note {
+  color: #8190ac;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+button.unlock-cancel {
+  margin-top: 12px;
+  padding: 9px 16px;
+  color: #aab8d2;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: none;
+}
+
+button.unlock-cancel:hover {
+  background: rgba(255, 255, 255, 0.07);
+  transform: none;
+}
+
+@media (max-width: 480px) {
+  .unlock-dialog {
+    padding: 23px 18px;
+  }
+
+  .unlock-dialog h2 {
+    font-size: 22px;
+  }
+}

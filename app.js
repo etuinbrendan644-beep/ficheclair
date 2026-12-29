@@ -544,11 +544,31 @@ historyPanel.innerHTML = `
       <h3>Historique des analyses</h3>
       <p>Retrouvez vos 20 dernières analyses.</p>
     </div>
-    <button type="button id="clearHistory" class="secondary-button">
-      Vider
+
+    <button
+      type="button"
+      id="clearHistory"
+      class="history-delete-button"
+      title="Supprimer l'historique"
+      aria-label="Supprimer tout l'historique"
+    >
+      <svg viewBox="0 0 24 24" fill="none"
+           xmlns="http://www.w3.org/2000/svg"
+           aria-hidden="true">
+        <path d="M4 7h16M10 11v6M14 11v6"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"/>
+        <path d="M5 7l1 14h12l1-14M9 7V4h6v3"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"/>
+      </svg>
     </button>
   </div>
+
   <div id="historyList" class="history-list"></div>
+
   <p id="historyNotice" class="history-notice">
     Historique enregistré uniquement dans ce navigateur.
   </p>
@@ -832,3 +852,173 @@ if (csvFile && csvFileName && csvUploadCard) {
     refreshCsvFileName();
   });
 }
+
+
+// FicheClair — Déblocage des analyses (prototype démo)
+(() => {
+  const overlay = document.createElement("div");
+  overlay.id = "analysisUnlockModal";
+  overlay.className = "unlock-backdrop";
+  overlay.hidden = true;
+
+  overlay.innerHTML = `
+    <section class="unlock-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="unlockTitle">
+
+      <div class="unlock-icon">FC</div>
+
+      <span class="unlock-tag">FICHECLAIR ACCESS</span>
+
+      <h2 id="unlockTitle">Débloquer votre analyse</h2>
+
+      <p class="unlock-description">
+        Choisissez comment accéder à votre prochaine analyse.
+      </p>
+
+      <div class="unlock-options">
+        <button type="button" id="unlockWatchAd" class="unlock-ad">
+          <span class="unlock-option-icon">▶</span>
+          <span>
+            <strong>Publicité récompensée</strong>
+            <small>Débloquer une analyse gratuitement</small>
+          </span>
+          <span class="unlock-arrow">›</span>
+        </button>
+
+        <button type="button" id="unlockPremium" class="unlock-premium">
+          <span class="unlock-option-icon">♛</span>
+          <span>
+            <strong>Passer à Premium</strong>
+            <small>Plus de liberté, sans publicité</small>
+          </span>
+          <span class="unlock-arrow">›</span>
+        </button>
+      </div>
+
+      <p id="unlockStatus" class="unlock-status" role="status">
+        Choisissez une option pour continuer.
+      </p>
+
+      <p class="unlock-demo-note">
+        Version de démonstration : aucune vraie publicité
+        n'est diffusée et aucun paiement n'est effectué.
+      </p>
+
+      <button type="button" id="unlockCancel" class="unlock-cancel">
+        Annuler
+      </button>
+    </section>
+  `;
+
+  document.body.append(overlay);
+
+  const watchButton = overlay.querySelector("#unlockWatchAd");
+  const premiumButton = overlay.querySelector("#unlockPremium");
+  const cancelButton = overlay.querySelector("#unlockCancel");
+  const status = overlay.querySelector("#unlockStatus");
+
+  let pendingButton = null;
+  let countdownTimer = null;
+  let bypassNextAnalysis = false;
+
+  function stopCountdown() {
+    if (countdownTimer !== null) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+
+    watchButton.disabled = false;
+    premiumButton.disabled = false;
+  }
+
+  function closeModal() {
+    stopCountdown();
+    overlay.hidden = true;
+    pendingButton = null;
+  }
+
+  function finishDemo() {
+    const button = pendingButton;
+
+    closeModal();
+
+    if (button) {
+      bypassNextAnalysis = true;
+      button.click();
+    }
+  }
+
+  function openModal(button) {
+    pendingButton = button;
+    stopCountdown();
+
+    status.textContent = "Choisissez une option pour continuer.";
+    overlay.hidden = false;
+    watchButton.focus();
+  }
+
+  watchButton.addEventListener("click", () => {
+    let remaining = 20;
+
+    watchButton.disabled = true;
+    premiumButton.disabled = true;
+
+    status.textContent =
+      "Simulation publicitaire : " + remaining + " secondes restantes.";
+
+    countdownTimer = setInterval(() => {
+      remaining -= 1;
+
+      if (remaining > 0) {
+        status.textContent =
+          "Simulation publicitaire : " + remaining +
+          " secondes restantes.";
+        return;
+      }
+
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+
+      status.textContent = "Récompense de démonstration validée !";
+
+      window.setTimeout(finishDemo, 700);
+    }, 1000);
+  });
+
+  premiumButton.addEventListener("click", () => {
+    status.textContent =
+      "Premium arrive bientôt. Aucun abonnement ni paiement n'est activé.";
+  });
+
+  cancelButton.addEventListener("click", closeModal);
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) closeModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !overlay.hidden) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    const trigger = event.target instanceof Element
+      ? event.target.closest("#analyze, #analyzeCsv")
+      : null;
+
+    if (!trigger) return;
+
+    if (bypassNextAnalysis) {
+      bypassNextAnalysis = false;
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    openModal(trigger);
+  }, true);
+})();
