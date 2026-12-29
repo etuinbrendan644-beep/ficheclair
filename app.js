@@ -561,6 +561,102 @@ const clearHistory = historyPanel.querySelector("#clearHistory");
 const reportSection = document.getElementById("csvResults").closest("section");
 reportSection.insertAdjacentElement("afterend", historyPanel);
 
+const dashAudits = document.getElementById("dashAudits");
+const dashProducts = document.getElementById("dashProducts");
+const dashFlagged = document.getElementById("dashFlagged");
+const dashIssues = document.getElementById("dashIssues");
+const dashboardChart = document.getElementById("dashboardChart");
+const dashFlagRate = document.getElementById("dashFlagRate");
+const dashRateBar = document.getElementById("dashRateBar");
+const dashRateText = document.getElementById("dashRateText");
+const dashProgress = document.querySelector(".quality-track[role='progressbar']");
+
+function renderDashboard() {
+  const validHistory = auditHistory.slice(0, 20).filter(item =>
+    item && Number.isFinite(Number(item.total)) &&
+    Number.isFinite(Number(item.flagged)) &&
+    Number.isFinite(Number(item.totalIssues))
+  );
+
+  const totals = validHistory.reduce((sum, item) => {
+    sum.audits += 1;
+    sum.products += Math.max(0, Number(item.total));
+    sum.flagged += Math.max(0, Number(item.flagged));
+    sum.issues += Math.max(0, Number(item.totalIssues));
+    return sum;
+  }, { audits: 0, products: 0, flagged: 0, issues: 0 });
+
+  dashAudits.textContent = String(totals.audits);
+  dashProducts.textContent = String(totals.products);
+  dashFlagged.textContent = String(totals.flagged);
+  dashIssues.textContent = String(totals.issues);
+
+  const rate = totals.products > 0
+    ? Math.min(100, Math.round(totals.flagged / totals.products * 100))
+    : 0;
+
+  dashFlagRate.textContent = totals.products > 0 ? `${rate}%` : "—";
+  dashRateBar.style.width = `${rate}%`;
+  dashProgress.setAttribute("aria-valuenow", String(rate));
+
+  dashRateText.textContent = totals.products > 0
+    ? `${totals.flagged} produit(s) sur ${totals.products} présentent au moins un point à contrôler dans les imports conservés.`
+    : "Importez un catalogue pour afficher vos statistiques.";
+
+  dashboardChart.replaceChildren();
+
+  if (validHistory.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "dashboard-empty";
+    empty.textContent = "Aucun import enregistré. Votre activité apparaîtra ici après une première analyse CSV.";
+    dashboardChart.append(empty);
+    return;
+  }
+
+  validHistory.slice(0, 6).reverse().forEach(item => {
+    const total = Math.max(0, Number(item.total));
+    const flagged = Math.min(total, Math.max(0, Number(item.flagged)));
+    const itemRate = total > 0 ? Math.round(flagged / total * 100) : 0;
+
+    const entry = document.createElement("div");
+    entry.className = "chart-entry";
+
+    const meta = document.createElement("div");
+    meta.className = "chart-meta";
+
+    const dateLabel = document.createElement("span");
+    const date = new Date(item.date);
+    dateLabel.textContent = Number.isNaN(date.getTime())
+      ? "Date inconnue"
+      : new Intl.DateTimeFormat("fr-FR", {
+          day: "2-digit",
+          month: "short"
+        }).format(date);
+
+    const countLabel = document.createElement("strong");
+    countLabel.className = "chart-count";
+    countLabel.textContent = `${total} produit(s)`;
+
+    meta.append(dateLabel, countLabel);
+
+    const track = document.createElement("div");
+    track.className = "chart-track";
+    track.setAttribute("role", "img");
+    track.setAttribute("aria-label", `${flagged} produits à vérifier sur ${total}`);
+
+    const bar = document.createElement("span");
+    bar.style.width = `${itemRate}%`;
+    track.append(bar);
+
+    const detail = document.createElement("span");
+    detail.className = "chart-detail";
+    detail.textContent = `${flagged} à vérifier · ${itemRate}%`;
+
+    entry.append(meta, track, detail);
+    dashboardChart.append(entry);
+  });
+}
+
 function renderAuditHistory() {
   historyList.replaceChildren();
 
@@ -615,6 +711,7 @@ function saveAuditHistory(summary) {
   }
 
   renderAuditHistory();
+  renderDashboard();
 }
 
 clearHistory.addEventListener("click", () => {
@@ -630,9 +727,11 @@ clearHistory.addEventListener("click", () => {
   }
 
   renderAuditHistory();
+  renderDashboard();
 });
 
 renderAuditHistory();
+renderDashboard();
 
 
 // Affichage et glisser-déposer du fichier CSV
