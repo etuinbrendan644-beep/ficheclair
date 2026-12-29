@@ -1,17 +1,20 @@
 const rules = [
   {
-    title: "Informations sur la batterie",
+    title: "Capacité de la batterie",
     check(text) {
-      const mentions = /batterie|autonomie|santé de batterie/i.test(text);
+      const mentions = /\b(?:batterie|battery|autonomie|capacité de batterie|santé de batterie)\b/i.test(text);
 
-      const quantified =
-        /(?:batterie|capacité|santé).{0,45}(?:\b\d{1,3}\s?%|\b\d{3,5}\s?mAh|\b\d+(?:[,.]\d+)?\s?Wh)|(?:\b\d{1,3}\s?%|\b\d{3,5}\s?mAh|\b\d+(?:[,.]\d+)?\s?Wh).{0,45}(?:batterie|capacité|santé)/i.test(text);
+      const percentage =
+        /(?:\b(?:batterie|battery|capacité|santé|autonomie)\b.{0,50}\b\d{1,3}\s?%|\b\d{1,3}\s?%.{0,50}\b(?:batterie|battery|capacité|santé|autonomie)\b)/i.test(text);
 
-      if (quantified) {
+      const capacity =
+        /\b\d{3,5}\s?mAh\b|\b\d+(?:[,.]\d+)?\s?Wh\b/i.test(text);
+
+      if (percentage || capacity) {
         return {
           level: "found",
           status: "Valeur chiffrée repérée",
-          message: "Une valeur chiffrée a été détectée. Vérifiez sa fiabilité et sa méthode de mesure."
+          message: "Une valeur liée à la batterie a été détectée. Vérifiez sa source et sa fiabilité."
         };
       }
 
@@ -19,7 +22,7 @@ const rules = [
         return {
           level: "warning",
           status: "Mention trop vague",
-          message: "Une mention concernant la batterie existe, mais aucune valeur précise n'a été détectée."
+          message: "La batterie est mentionnée, mais aucune capacité ou santé chiffrée n'a été détectée."
         };
       }
 
@@ -30,62 +33,178 @@ const rules = [
       };
     }
   },
+
   {
     title: "État esthétique",
     check(text) {
-      const found = /état esthétique|état général|grade|rayures?|traces d'usure|excellent état|très bon état|bon état|état correct/i.test(text);
+      const description = text.replace(
+        /\b(?:batterie|battery|autonomie)\b[^.!?;\n]{0,80}/gi,
+        " "
+      );
+
+      const explicit =
+        /\b(?:état esthétique|aspect esthétique|état général|grade\s*[abc]|rayures?|traces d'usure|micro[- ]?rayures)\b/i.test(description);
+
+      const quality =
+        /\b(?:comme neuf|excellent état|très bon état|bon état|état correct|état satisfaisant)\b/i.test(description);
+
+      const vague = /\bétat\b/i.test(description);
 
       return {
-        level: found ? "found" : "missing",
-        status: found ? "Mention repérée" : "Information absente",
-        message: found
-          ? "Une description de l'état esthétique a été repérée. Vérifiez qu'elle correspond au produit."
-          : "L'état esthétique ne semble pas précisé."
+        level: explicit || quality ? "found" : vague ? "warning" : "missing",
+        status: explicit || quality
+          ? "Description repérée"
+          : vague ? "Description imprécise" : "Information absente",
+        message: explicit || quality
+          ? "Une description esthétique a été détectée. Vérifiez qu'elle correspond réellement à l'appareil."
+          : vague
+            ? "L'état est évoqué, mais sa description manque de précision."
+            : "Aucune description de l'état esthétique n'a été détectée."
       };
     }
   },
+
   {
-    title: "Accessoires inclus",
+    title: "Tests fonctionnels",
     check(text) {
-      const specific = /chargeur|câble|boîte|écouteurs|fourni avec|inclus avec/i.test(text);
-      const generic = /accessoires/i.test(text);
+      const normalized = text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+      const componentTest =
+        /\b(?:ecran|camera|batterie|connectivite|wifi|bluetooth|haut parleur|microphone|micro|boutons?|touch id|face id)\b.{0,50}\b(?:tests?|testes?|testee?s?|verifies?|verifiee?s?|controles?|controlee?s?)\b|\b(?:tests?|testes?|verifies?|controles?)\b.{0,50}\b(?:ecran|camera|batterie|connectivite|wifi|bluetooth|haut parleur|microphone|micro|boutons?|touch id|face id)\b/.test(normalized);
+
+      const namedTest =
+        /\btests?\s+(?:fonctionnels?|complets?|de\s+(?:ecran|camera|batterie|connectivite))\b/.test(normalized);
+
+      const generic =
+        /\b(?:teste|testee|testes|testees|verifie|verifiee|verifies|verifiees|controle|controlee|controles|controlees)\b/.test(normalized);
 
       return {
-        level: specific ? "found" : generic ? "warning" : "missing",
-        status: specific ? "Mention repérée" : generic ? "À préciser" : "Information absente",
+        level: componentTest || namedTest ? "found" : generic ? "warning" : "missing",
+        status: componentTest || namedTest
+          ? "Tests détaillés mentionnés"
+          : generic ? "Mention trop générale" : "Information absente",
+        message: componentTest || namedTest
+          ? "Des composants ou des tests fonctionnels précis sont mentionnés. Vérifiez les contrôles réellement réalisés."
+          : generic
+            ? "Le produit est présenté comme testé, mais les contrôles ne sont pas détaillés."
+            : "Aucune mention des tests fonctionnels n'a été détectée."
+      };
+    }
+  },
+
+  {
+    title: "Réparations et pièces",
+    check(text) {
+      const normalized = text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+      const noRepair =
+        /\b(?:aucun(?:e|s|es)?|pas\s+d[' ]?|pas\s+de|sans)\s+(?:reparations?|interventions?|remplacements?|pieces?(?:\s+(?:remplacees?|changees?))?|composants?(?:\s+(?:remplaces?|changes?))?)\b/.test(normalized);
+
+      const component =
+        /\b(?:ecran|batterie|camera|connecteur|composant|piece|port de charge)\b/;
+
+      const action =
+        /\b(?:remplace(?:e|es|ees)?|repare(?:e|es|ees)?|change(?:e|es|ees)?)\b/;
+
+      const positiveRepair =
+        new RegExp(`${component.source}.{0,60}${action.source}`).test(normalized) ||
+        new RegExp(`${action.source}.{0,60}${component.source}`).test(normalized);
+
+      const mentions =
+        /\b(?:pieces?|composants?|reparations?|remplacement|remplace|remplacee|remplaces|remplacees|repare|reparee|repares|reparees)\b/.test(normalized);
+
+      if (noRepair && positiveRepair) {
+        return {
+          level: "warning",
+          status: "Contradiction détectée",
+          message: "La fiche indique qu'aucune réparation n'a été effectuée, mais mentionne également une pièce remplacée ou réparée. Une vérification humaine est nécessaire."
+        };
+      }
+
+      if (noRepair) {
+        return {
+          level: "found",
+          status: "Absence déclarée",
+          message: "Le vendeur indique qu'aucune réparation n'a été effectuée. Cette déclaration n'est pas vérifiée."
+        };
+      }
+
+      if (positiveRepair) {
+        return {
+          level: "found",
+          status: "Information repérée",
+          message: "Une pièce remplacée ou une réparation est mentionnée. Vérifiez la nature et les détails de l'intervention."
+        };
+      }
+
+      return {
+        level: "warning",
+        status: "À vérifier",
+        message: mentions
+          ? "Les réparations ou pièces sont évoquées, mais les détails sont insuffisants."
+          : "Aucune information sur les réparations n'a été détectée. Vérifiez si cela s'applique au produit."
+      };
+    }
+  },
+
+  {
+    title: "Accessoires fournis",
+    check(text) {
+      const normalized = text.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+      const none =
+        /\b(?:aucun(?:e|s|es)?|pas\s+d[' ]?|pas\s+de|sans)\s+(?:accessoires?|chargeur|cable|ecouteurs|adaptateur|boite)\b/.test(normalized) ||
+        /\b(?:accessoires?|chargeur|cable|ecouteurs|adaptateur|boite)\b.{0,35}\b(?:non fourni|non inclus|non compris|absent)\b/.test(normalized);
+
+      if (none) {
+        return {
+          level: "found",
+          status: "Absence déclarée",
+          message: "Le vendeur indique que ces accessoires ne sont pas fournis. Vérifiez le contenu réel du colis."
+        };
+      }
+
+      const specific =
+        /\b(?:chargeur|cable|boite|ecouteurs|adaptateur)\b.{0,40}\b(?:inclus|fourni|compris)\b|\b(?:inclus|fourni|compris)\b.{0,40}\b(?:chargeur|cable|boite|ecouteurs|adaptateur)\b/.test(normalized);
+
+      const generic =
+        /\baccessoires?\b|\bfourni avec\b|\binclus avec\b/.test(normalized);
+
+      return {
+        level: specific ? "found" : "warning",
+        status: specific ? "Mention repérée" : "À préciser",
         message: specific
           ? "Au moins un accessoire est mentionné. Vérifiez la liste complète."
           : generic
             ? "Les accessoires sont évoqués, mais leur nature n'est pas précisée."
-            : "Les accessoires fournis ne sont pas mentionnés."
+            : "Le contenu du colis n'est pas détaillé. Vérifiez les accessoires réellement fournis."
       };
     }
   },
-  {
-    title: "Tests et vérifications",
-    check(text) {
-      const found = /tests? effectués|tests? réalisés|testé|testée|vérifié|vérifiée|diagnostic|contrôle qualité|contrôlé/i.test(text);
 
-      return {
-        level: found ? "found" : "missing",
-        status: found ? "Mention repérée" : "Information absente",
-        message: found
-          ? "Une mention de test ou de vérification a été repérée."
-          : "Aucune mention des tests ou vérifications n'a été détectée."
-      };
-    }
-  },
   {
-    title: "Garantie",
+    title: "Garantie annoncée",
     check(text) {
-      const mentions = /garantie|garanti/i.test(text);
-      const duration = /garantie.{0,35}\b\d+\s?(?:mois|ans?)\b|\b\d+\s?(?:mois|ans?)\b.{0,35}garantie/i.test(text);
+      const mentions = /\bgarantie|garanti\b/i.test(text);
+
+      const duration =
+        /garantie.{0,35}\b\d+\s?(?:mois|ans?)\b|\b\d+\s?(?:mois|ans?)\b.{0,35}garantie/i.test(text);
 
       return {
         level: duration ? "found" : mentions ? "warning" : "missing",
-        status: duration ? "Durée repérée" : mentions ? "Durée à préciser" : "Information absente",
+        status: duration
+          ? "Durée repérée"
+          : mentions ? "Durée à préciser" : "Information absente",
         message: duration
-          ? "Une durée de garantie est mentionnée. Vérifiez les conditions applicables."
+          ? "Une durée de garantie est mentionnée. Vérifiez les conditions et la couverture."
           : mentions
             ? "La garantie est évoquée, mais sa durée n'a pas été détectée."
             : "Aucune information sur la garantie n'a été détectée."
