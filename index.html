@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FicheClair — Analyse produit</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="logo">FC</div>
+      <div>
+        <h1>FicheClair</h1>
+        <p>Product Information Monitor</p>
+      </div>
+    </header>
+
+    <section class="intro">
+      <span class="tag">PROTOTYPE · VERSION 0.1</span>
+      <h2>Vos fiches produits méritent mieux.</h2>
+      <p>Analysez les informations de vos produits reconditionnés et repérez les éléments à vérifier.</p>
+    </section>
+
+    <section class="panel">
+      <h3>Nouvelle analyse</h3>
+      <label for="product">Description du produit</label>
+      <textarea id="product" placeholder="Collez ici une fiche produit..."></textarea>
+      <button id="analyze">Analyser la fiche →</button>
+      <p id="error" class="error" aria-live="polite"></p>
+    </section>
+
+    <section id="results" class="panel results" hidden aria-live="polite">
+      <h3>Rapport d'analyse</h3>
+      <p id="summary"></p>
+      <div id="checks"></div>
+      <p class="disclaimer">
+        FicheClair effectue une vérification indicative des mentions.
+        Une mention détectée n'est pas nécessairement exacte ou suffisante.
+      </p>
+    </section>
+
+    <<section class="panel">
+  <h3>Analyse de catalogue</h3>
+  <p>Analysez plusieurs fiches produits en une seule opération.</p>
+
+  <label for="csvFile">Importer un fichier CSV</label>
+  <input id="csvFile" type="file" accept=".csv,text/csv">
+
+  <button id="analyzeCsv">Analyser le catalogue →</button>
+
+  <p id="csvError" class="error"></p>
+
+  <div id="csvResults" hidden>
+    <h3>Rapport du catalogue</h3>
+    <p id="csvSummary"></p>
+    <div class="stats-grid" id="csvStats" hidden>
+      <div class="stat-card">
+        <span>Produits analysés</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>À vérifier</span>
+        <strong id="statFlagged">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Signalements</span>
+        <strong id="statIssues">0</strong>
+      </div>
+    </div>
+
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>À préciser</th>
+            <th>Absentes</th>
+            <th>Résultat</th>
+            <th>Détails</th>
+          </tr>
+        </thead>
+        <tbody id="csvRows"></tbody>
+      </table>
+    </div>
+
+    <button id="downloadReport">Exporter le rapport CSV</button>
+  </div>
+</section>
+
+  <footer>FicheClair © 2026 · Prototype indépendant</footer>
+  </main>
+</body>
+</html>
